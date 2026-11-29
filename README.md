@@ -40,4 +40,5 @@ git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 git push -u origin main
 ```
 
-Review the `git status` output before committing to confirm `db.sqlite3`, `media/`, and any `.env` file are not staged. Replace the remote URL with the repository URL shown by GitHub.
+Review the `git status` output before committing to confirm `db.sqlite3`, `media/`, and any `.env` file are not staged. Replace the remote URL with the repository URL shown by GitHub.# AcademiX-Academic-E-Approval-System
+AcademiX – A Python Full-Stack Academic E-Approval System that simplifies academic workflows between students and faculty. It enables assignment and project submissions, seminar approvals, real-time status tracking, faculty feedback, marks management, and academic progress monitoring through a centralized dashboard.
