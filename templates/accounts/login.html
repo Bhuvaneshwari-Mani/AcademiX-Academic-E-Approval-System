@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In – AcademiX{% endblock %}
+{% block header_title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-xl mx-auto min-h-[calc(100vh-5.5rem)] flex items-center justify-center py-8 flex-col gap-10">
+
+  <!-- Header Branding -->
+  <div class="text-center flex flex-col items-center gap-1.5">
+    <div class="w-20 h-20 rounded-xl bg-[#582B36] text-[#FAF6ED] flex items-center justify-center font-bold text-2xl tracking-wider shadow-sm border border-[#46202A]">
+      AX
+    </div>
+    <h1 class="text-5xl font-semibold text-[#2D2124] tracking-tight mt-2">
+      AcademiX
+    </h1>
+    <p class="text-xl text-[#78645C]">
+      Academic E-Approval &amp; Digital Ledger
+    </p>
+  </div>
+
+  <!-- Sign In Form Card -->
+  <div class="w-full bg-[#FFFDF9] p-10 rounded-xl shadow-xs border border-[#E8DECC] flex flex-col gap-7">
+    <form method="POST" action="{% url 'login' %}" class="flex flex-col gap-3.5">
+      {% csrf_token %}
+
+      <div>
+        <label for="username" class="block text-lg font-medium text-[#2D2124] mb-2.5">
+          Username / ID
+        </label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          required
+          autofocus
+          placeholder="Enter your username"
+          class="w-full px-5 py-4 rounded-lg border border-[#E2D5BE] bg-[#FFFEFC] text-[#2D2124] text-xl focus:outline-none focus:border-[#582B36] focus:ring-1 focus:ring-[#582B36]/30 transition-colors"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-lg font-medium text-[#2D2124] mb-2.5">
+          Password
+        </label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          placeholder="••••••••"
+          class="w-full px-5 py-4 rounded-lg border border-[#E2D5BE] bg-[#FFFEFC] text-[#2D2124] text-xl focus:outline-none focus:border-[#582B36] focus:ring-1 focus:ring-[#582B36]/30 transition-colors"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full mt-1 py-4 rounded-lg bg-[#582B36] hover:bg-[#46202A] text-[#FAF6ED] text-xl font-semibold active:scale-95 transition-all flex items-center justify-center gap-2 shadow-2xs"
+      >
+        <span>Sign In</span>
+        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+      </button>
+    </form>
+
+  </div>
+
+  <div class="text-center text-base text-[#997B38] flex items-center justify-center gap-2">
+    <span class="material-symbols-outlined text-[14px]">lock</span>
+    <span>Encrypted Session Verification</span>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block bottom_nav %}
+<!-- No bottom nav on login page -->
+{% endblock %}

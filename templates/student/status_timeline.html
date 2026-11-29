@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Timeline – AcademiX{% endblock %}
+{% block header_title %}Approval Timeline{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="flex items-baseline justify-between pb-1 border-b border-[#E8DECC]">
+    <div>
+      <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight">Approval Timeline</h1>
+      <span class="text-xs text-[#78645C]">Multi-tier evaluation progression across active coursework</span>
+    </div>
+  </div>
+
+  <!-- Timeline Cards -->
+  <div class="space-y-3">
+    {% for sub in submissions %}
+      <div class="bg-[#FFFDF9] p-4 rounded-lg border border-[#E8DECC] shadow-2xs space-y-3 text-xs">
+        
+        <!-- Header row -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="truncate">
+            <span class="font-medium text-[#2D2124] block truncate">{{ sub.title }}</span>
+            <span class="text-[11px] text-[#997B38] font-mono">{{ sub.subject.code }} · Evaluator: {{ sub.assigned_staff.signature_title }}</span>
+          </div>
+          <a href="{% url 'submission_detail' sub.id %}" class="text-xs font-semibold text-[#582B36] hover:text-[#46202A] flex items-center gap-0.5 flex-shrink-0">
+            Open &rarr;
+          </a>
+        </div>
+
+        <!-- 4-Stage Quiet Minimal Stepper -->
+        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-[#EFE5D3] text-center">
+          
+          <!-- Stage 1: Submitted -->
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-5 h-5 rounded-full bg-[#582B36] text-[#FAF6ED] flex items-center justify-center text-[10px] font-bold shadow-2xs">
+              ✓
+            </div>
+            <span class="font-medium text-[#2D2124] text-[11px]">Submitted</span>
+            <span class="text-[10px] text-[#9E8E87] font-tabular">{{ sub.created_at|date:"d M" }}</span>
+          </div>
+
+          <!-- Stage 2: Opened -->
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold
+              {% if sub.status != 'SUBMITTED' %}bg-[#582B36] text-[#FAF6ED] shadow-2xs{% else %}bg-[#FAF6ED] text-[#78645C] border border-[#E8DECC]{% endif %}">
+              {% if sub.status != 'SUBMITTED' %}✓{% else %}2{% endif %}
+            </div>
+            <span class="font-medium {% if sub.status != 'SUBMITTED' %}text-[#2D2124]{% else %}text-[#9E8E87]{% endif %} text-[11px]">
+              Opened
+            </span>
+            <span class="text-[10px] text-[#9E8E87]">Desk</span>
+          </div>
+
+          <!-- Stage 3: Review / Eval -->
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold
+              {% if sub.status == 'RESUBMISSION_REQUIRED' %}bg-[#582B36] text-[#FAF6ED]
+              {% elif sub.status in 'APPROVED,SIGNED' %}bg-[#582B36] text-[#FAF6ED] shadow-2xs
+              {% elif sub.status in 'OPENED,UNDER_REVIEW,RESUBMITTED' %}bg-[#997B38] text-[#FAF6ED] shadow-2xs
+              {% else %}bg-[#FAF6ED] text-[#78645C] border border-[#E8DECC]{% endif %}">
+              {% if sub.status == 'RESUBMISSION_REQUIRED' %}!
+              {% elif sub.status in 'APPROVED,SIGNED' %}✓
+              {% elif sub.status in 'OPENED,UNDER_REVIEW,RESUBMITTED' %}●
+              {% else %}3{% endif %}
+            </div>
+            <span class="font-medium text-[11px]
+              {% if sub.status == 'RESUBMISSION_REQUIRED' %}text-[#582B36] font-bold
+              {% elif sub.status in 'APPROVED,SIGNED' %}text-[#2D2124]
+              {% elif sub.status in 'OPENED,UNDER_REVIEW,RESUBMITTED' %}text-[#997B38] font-bold
+              {% else %}text-[#9E8E87]{% endif %}">
+              {% if sub.status == 'RESUBMISSION_REQUIRED' %}Resubmit{% else %}Review{% endif %}
+            </span>
+            <span class="text-[10px] text-[#78645C] font-tabular">
+              {% if sub.marks_record %}{{ sub.marks_record.marks_obtained }}/{{ sub.marks_record.max_marks }}{% else %}Grade{% endif %}
+            </span>
+          </div>
+
+          <!-- Stage 4: Signed -->
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold
+              {% if sub.status == 'SIGNED' %}bg-[#997B38] text-[#FAF6ED] shadow-2xs{% else %}bg-[#FAF6ED] text-[#78645C] border border-[#E8DECC]{% endif %}">
+              {% if sub.status == 'SIGNED' %}✓{% else %}4{% endif %}
+            </div>
+            <span class="font-medium text-[11px] {% if sub.status == 'SIGNED' %}text-[#997B38] font-bold{% else %}text-[#9E8E87]{% endif %}">
+              Signed
+            </span>
+            <span class="text-[10px] text-[#78645C] font-mono truncate max-w-[70px]">
+              {% if sub.approval_record %}{{ sub.approval_record.seal_id }}{% else %}Seal{% endif %}
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+    {% empty %}
+      <div class="p-8 text-center text-xs text-[#9E8E87] bg-[#FFFDF9] rounded-lg border border-[#E8DECC]">
+        No active submission pipelines found.
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

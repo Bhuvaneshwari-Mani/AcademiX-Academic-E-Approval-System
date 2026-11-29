@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ submission.title }} – AcademiX{% endblock %}
+{% block header_title %}Submission{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto flex flex-col gap-6 py-2">
+
+  <!-- Header Strip -->
+  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#E8DECC]">
+    <div class="flex items-start gap-3">
+      <a href="{% url 'submissions_roster' %}" class="mt-0.5 p-1 rounded-md text-[#78645C] hover:text-[#582B36] transition-colors">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-2 text-xs text-[#997B38] font-mono font-medium">
+          <span>{{ submission.subject.code }}</span>
+          <span class="text-[#D9CBBA]">·</span>
+          <span>{{ submission.get_submission_type_display }}</span>
+        </div>
+        <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight mt-0.5">
+          {{ submission.title }}
+        </h1>
+        <span class="text-xs text-[#78645C] mt-0.5 block">
+          Evaluator: <strong class="text-[#2D2124] font-medium">{{ submission.assigned_staff.signature_title }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- Status & Primary Action Button -->
+    <div class="flex items-center gap-2 self-start sm:self-auto">
+      {% if submission.status == 'SIGNED' or submission.status == 'APPROVED' %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Approved
+        </span>
+      {% elif submission.status == 'RESUBMISSION_REQUIRED' %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF2F4] text-[#582B36] border border-[#E8CCD2]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#582B36]"></span> Action Needed
+        </span>
+      {% elif submission.status == 'UNDER_REVIEW' or submission.status == 'OPENED' %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FDF8EE] text-[#997B38] border border-[#ECD9AF]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#997B38]"></span> In Review
+        </span>
+      {% else %}
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC]">
+          Submitted
+        </span>
+      {% endif %}
+
+      {% if latest_file %}
+        <a href="{{ latest_file.file.url }}" target="_blank" download
+           class="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#582B36] hover:bg-[#46202A] text-[#FAF6ED] text-xs font-semibold active:scale-95 transition-all shadow-2xs">
+          <span class="material-symbols-outlined text-[15px]">download</span>
+          <span>Download</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Resubmission Banner / Action (If Action Needed) -->
+  {% if submission.status == 'RESUBMISSION_REQUIRED' %}
+  <div class="p-4 rounded-lg bg-[#FAF2F4] border border-[#E8CCD2] flex flex-col gap-3 text-xs">
+    <div class="flex items-start justify-between">
+      <div>
+        <span class="font-semibold text-[#582B36] block text-sm">Corrections Requested</span>
+        <span class="text-[#743545]">Please review evaluation remarks below and attach the updated file.</span>
+      </div>
+    </div>
+    
+    <form method="POST" action="{% url 'resubmit_submission_file' submission.id %}" enctype="multipart/form-data" class="pt-2 border-t border-[#E8CCD2] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      {% csrf_token %}
+      <input
+        type="file"
+        name="document"
+        required
+        accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
+        class="text-xs text-[#2D2124] file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#F5EDD7] file:text-[#582B36] file:border file:border-[#E8DECC] hover:file:bg-[#EFE1BF] cursor-pointer"
+      />
+      <input
+        type="text"
+        name="notes"
+        placeholder="Correction note (optional)..."
+        class="flex-1 px-2.5 py-1 rounded-md border border-[#E2D5BE] bg-[#FFFEFC] text-xs text-[#2D2124] focus:outline-none focus:border-[#582B36]"
+      />
+      <button
+        type="submit"
+        class="px-3.5 py-1.5 rounded-md bg-[#582B36] hover:bg-[#46202A] text-[#FAF6ED] font-semibold text-xs transition-colors flex-shrink-0 shadow-2xs"
+      >
+        Resubmit &rarr;
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Minimal Approval Stepper -->
+  <div class="bg-[#FFFDF9] p-4 rounded-lg border border-[#E8DECC] text-xs shadow-2xs">
+    <div class="flex items-center justify-between mb-3">
+      <span class="font-semibold text-[#997B38] uppercase text-[10px] tracking-wider">Workflow Progression</span>
+      <span class="text-[#78645C] text-[11px] font-tabular">{{ submission.updated_at|date:"d M Y H:i" }}</span>
+    </div>
+
+    <!-- Stepper Line -->
+    <div class="grid grid-cols-4 gap-2 text-center">
+      
+      <!-- Stage 1: Submitted -->
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-6 h-6 rounded-full bg-[#582B36] text-[#FAF6ED] flex items-center justify-center text-xs font-semibold shadow-xs">
+          <span class="material-symbols-outlined text-[14px]">check</span>
+        </div>
+        <span class="font-medium text-[#2D2124]">Submitted</span>
+        <span class="text-[10px] text-[#9E8E87] font-tabular">{{ submission.created_at|date:"d M" }}</span>
+      </div>
+
+      <!-- Stage 2: Review -->
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold
+          {% if submission.status != 'SUBMITTED' %}bg-[#582B36] text-[#FAF6ED] shadow-xs{% else %}bg-[#FAF6ED] text-[#78645C] border border-[#E8DECC]{% endif %}">
+          {% if submission.status != 'SUBMITTED' %}<span class="material-symbols-outlined text-[14px]">check</span>{% else %}2{% endif %}
+        </div>
+        <span class="font-medium {% if submission.status in 'OPENED,UNDER_REVIEW,RESUBMITTED' %}text-[#997B38] font-bold{% elif submission.status != 'SUBMITTED' %}text-[#2D2124]{% else %}text-[#9E8E87]{% endif %}">
+          Review
+        </span>
+        <span class="text-[10px] text-[#78645C] truncate max-w-[80px]">{{ submission.assigned_staff.user.last_name }}</span>
+      </div>
+
+      <!-- Stage 3: Evaluated / Marks -->
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold
+          {% if submission.status == 'RESUBMISSION_REQUIRED' %}bg-[#582B36] text-[#FAF6ED]
+          {% elif submission.status in 'APPROVED,SIGNED' %}bg-[#582B36] text-[#FAF6ED] shadow-xs
+          {% else %}bg-[#FAF6ED] text-[#78645C] border border-[#E8DECC]{% endif %}">
+          {% if submission.status == 'RESUBMISSION_REQUIRED' %}!
+          {% elif submission.status in 'APPROVED,SIGNED' %}<span class="material-symbols-outlined text-[14px]">check</span>
+          {% else %}3{% endif %}
+        </div>
+        <span class="font-medium {% if submission.status == 'RESUBMISSION_REQUIRED' %}text-[#582B36] font-bold{% elif submission.status in 'APPROVED,SIGNED' %}text-[#2D2124]{% else %}text-[#9E8E87]{% endif %}">
+          {% if submission.status == 'RESUBMISSION_REQUIRED' %}Resubmit{% else %}Graded{% endif %}
+        </span>
+        <span class="text-[10px] text-[#78645C] font-tabular">
+          {% if submission.marks_record %}{{ submission.marks_record.marks_obtained }}/{{ submission.marks_record.max_marks }}{% else %}--{% endif %}
+        </span>
+      </div>
+
+      <!-- Stage 4: Signed / Ratified -->
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold
+          {% if submission.status == 'SIGNED' %}bg-[#997B38] text-[#FAF6ED] shadow-xs
+          {% else %}bg-[#FAF6ED] text-[#78645C] border border-[#E8DECC]{% endif %}">
+          {% if submission.status == 'SIGNED' %}<span class="material-symbols-outlined text-[14px]">verified</span>{% else %}4{% endif %}
+        </div>
+        <span class="font-medium {% if submission.status == 'SIGNED' %}text-[#997B38] font-bold{% else %}text-[#9E8E87]{% endif %}">
+          Signed
+        </span>
+        <span class="text-[10px] text-[#78645C] font-mono truncate max-w-[80px]">
+          {% if submission.approval_record %}{{ submission.approval_record.seal_id }}{% else %}Seal{% endif %}
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Digital Seal Badge (Dried Tobacco & Buttercream) -->
+  {% if submission.approval_record %}
+  <div class="p-3.5 rounded-lg bg-[#FDF8EE] border border-[#ECD9AF] flex items-center justify-between text-xs shadow-2xs">
+    <div class="flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-[#997B38] text-[20px]">verified_user</span>
+      <div>
+        <span class="font-semibold text-[#684F1E]">Digital Seal:</span>
+        <span class="font-mono font-bold text-[#582B36] ml-1 bg-[#FAF6ED] px-1.5 py-0.5 rounded border border-[#E8DECC]">{{ submission.approval_record.seal_id }}</span>
+        <span class="text-[#78645C] text-[11px] ml-2 hidden sm:inline">Signed by {{ submission.approval_record.approved_by.signature_title }}</span>
+      </div>
+    </div>
+    <button
+      onclick="copySealCode('{{ submission.approval_record.seal_id }}')"
+      class="px-2.5 py-1 rounded bg-[#FFFDF9] border border-[#ECD9AF] text-[11px] text-[#997B38] font-semibold hover:bg-[#FAF6ED] transition-colors flex items-center gap-1 shadow-2xs">
+      <span class="material-symbols-outlined text-[14px]">content_copy</span> Copy
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- Document Files Version History -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] p-4 text-xs space-y-2 shadow-2xs">
+    <div class="flex items-center justify-between text-[#9E8E87] text-[10px] uppercase font-semibold tracking-wider">
+      <span>Attached Files</span>
+      <span>{{ files.count }} version(s)</span>
+    </div>
+
+    <div class="divide-y divide-[#EFE5D3]">
+      {% for f in files %}
+        <div class="py-2 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 truncate">
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FAF6ED] text-[#582B36] font-bold border border-[#E8DECC]">v{{ f.version }}</span>
+            <span class="font-medium text-[#2D2124] truncate">{{ f.file_name }}</span>
+            <span class="text-[#78645C] text-[10px] font-tabular">{{ f.file_size|filesizeformat }}</span>
+          </div>
+          <a href="{{ f.file.url }}" target="_blank" download class="text-[#997B38] hover:text-[#582B36] font-semibold flex-shrink-0">
+            Download
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Remarks Discussion -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] p-4 text-xs space-y-3 shadow-2xs">
+    <div class="flex items-center justify-between text-[#9E8E87] text-[10px] uppercase font-semibold tracking-wider">
+      <span>Remarks &amp; Feedback</span>
+      <span>{{ remarks.count }}</span>
+    </div>
+
+    <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+      {% for rem in remarks %}
+        <div class="p-2.5 rounded-md {% if rem.author == user %}bg-[#FAF6ED] border border-[#E8DECC] ml-6{% else %}bg-[#FDF8EE] border border-[#ECD9AF] mr-6{% endif %}">
+          <div class="flex items-center justify-between text-[10px] text-[#78645C] mb-1">
+            <span class="font-semibold {% if rem.author == user %}text-[#582B36]{% else %}text-[#826629]{% endif %}">{{ rem.author.get_full_name|default:rem.author.username }}</span>
+            <span class="font-tabular">{{ rem.created_at|date:"d M H:i" }}</span>
+          </div>
+          <p class="text-[#2D2124] leading-relaxed whitespace-pre-wrap">{{ rem.text }}</p>
+        </div>
+      {% empty %}
+        <p class="text-[#9E8E87] text-center py-2">No remarks yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Inline Comment Input -->
+    <form method="POST" class="pt-2 border-t border-[#EFE5D3] flex items-center gap-2">
+      {% csrf_token %}
+      <input type="hidden" name="add_remark" value="1"/>
+      <input
+        type="text"
+        name="remark_text"
+        required
+        placeholder="Write a message..."
+        class="flex-1 px-3 py-1.5 rounded-md border border-[#E2D5BE] bg-[#FFFEFC] text-xs text-[#2D2124] focus:outline-none focus:border-[#582B36]"
+      />
+      <button type="submit" class="px-3.5 py-1.5 rounded-md bg-[#582B36] hover:bg-[#46202A] text-[#FAF6ED] font-semibold text-xs transition-colors shadow-2xs">
+        Post
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

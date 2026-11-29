@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Marks – AcademiX{% endblock %}
+{% block header_title %}Marks Ledger{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+
+  <!-- Header & Overall Average Strip -->
+  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-1 border-b border-[#E8DECC]">
+    <div>
+      <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight">Marks Ledger</h1>
+      <span class="text-xs text-[#78645C]">Coursework grades &amp; percentages</span>
+    </div>
+    <div class="text-xs text-[#78645C] font-tabular">
+      Average: <strong class="text-[#582B36] font-semibold text-sm">{{ avg_pct }}%</strong>
+      <span class="text-[#D9CBBA] mx-1">·</span>
+      Evaluated: <strong class="text-[#997B38] font-semibold">{{ total_graded }}</strong>
+    </div>
+  </div>
+
+  <!-- Minimal Table -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] overflow-hidden shadow-2xs">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-[#EFE5D3] bg-[#FAF6ED]/70 text-[11px] uppercase tracking-wider font-semibold text-[#78645C]">
+          <th class="py-2.5 px-4">Code</th>
+          <th class="py-2.5 px-4">Coursework</th>
+          <th class="py-2.5 px-4 text-center">Score</th>
+          <th class="py-2.5 px-4 text-center">Percentage</th>
+          <th class="py-2.5 px-4 text-center">Grade</th>
+          <th class="py-2.5 px-4 hidden sm:table-cell">Evaluator</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EFE5D3] text-[#2D2124]">
+        {% for m in marks %}
+          <tr class="hover:bg-[#FAF6ED]/70 transition-colors">
+            <!-- Code -->
+            <td class="py-3 px-4 font-mono font-semibold text-[#582B36]">
+              {{ m.subject.code }}
+            </td>
+
+            <!-- Coursework -->
+            <td class="py-3 px-4">
+              <a href="{% url 'submission_detail' m.submission.id %}" class="font-medium text-[#2D2124] hover:text-[#582B36] transition-colors">
+                {{ m.submission.title }}
+              </a>
+              <span class="block text-[11px] text-[#78645C]">{{ m.submission.get_submission_type_display }}</span>
+            </td>
+
+            <!-- Score -->
+            <td class="py-3 px-4 text-center font-tabular font-semibold text-[#2D2124]">
+              {{ m.marks_obtained }} / {{ m.max_marks }}
+            </td>
+
+            <!-- Percentage -->
+            <td class="py-3 px-4 text-center font-tabular text-[#61524D]">
+              {{ m.percentage }}%
+            </td>
+
+            <!-- Grade -->
+            <td class="py-3 px-4 text-center">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC]">
+                {{ m.grade }}
+              </span>
+            </td>
+
+            <!-- Evaluator -->
+            <td class="py-3 px-4 hidden sm:table-cell text-[#78645C] text-[11px]">
+              {{ m.entered_by.signature_title }}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="py-8 text-center text-[#9E8E87]">
+              No graded coursework released yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

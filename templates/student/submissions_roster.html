@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Submissions – AcademiX{% endblock %}
+{% block header_title %}Submissions{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+
+  <!-- Top Title & Primary Action -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight">Submissions</h1>
+      <span class="text-xs text-[#78645C]">Academic coursework files</span>
+    </div>
+    <a href="{% url 'new_submission' %}"
+       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#582B36] text-[#FAF6ED] text-xs font-semibold hover:bg-[#46202A] active:scale-95 transition-all shadow-2xs">
+      <span class="material-symbols-outlined text-[16px]">add</span>
+      <span>New Submission</span>
+    </a>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+    
+    <!-- Filter Tabs (Clean Pills) -->
+    <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
+      <a href="?status=all{% if current_subject %}&subject={{ current_subject }}{% endif %}"
+         class="px-2.5 py-1 rounded-md font-medium transition-all {% if current_status == 'all' %}bg-[#582B36] text-[#FAF6ED] shadow-xs font-semibold{% else %}text-[#61524D] hover:bg-[#F5EDD7]/60{% endif %}">
+        All ({{ total_count }})
+      </a>
+      <a href="?status=approved{% if current_subject %}&subject={{ current_subject }}{% endif %}"
+         class="px-2.5 py-1 rounded-md font-medium transition-all {% if current_status == 'approved' %}bg-[#582B36] text-[#FAF6ED] shadow-xs font-semibold{% else %}text-[#61524D] hover:bg-[#F5EDD7]/60{% endif %}">
+        Approved
+      </a>
+      <a href="?status=review{% if current_subject %}&subject={{ current_subject }}{% endif %}"
+         class="px-2.5 py-1 rounded-md font-medium transition-all {% if current_status == 'review' %}bg-[#582B36] text-[#FAF6ED] shadow-xs font-semibold{% else %}text-[#61524D] hover:bg-[#F5EDD7]/60{% endif %}">
+        Review
+      </a>
+      <a href="?status=resubmission{% if current_subject %}&subject={{ current_subject }}{% endif %}"
+         class="px-2.5 py-1 rounded-md font-medium transition-all {% if current_status == 'resubmission' %}bg-[#582B36] text-[#FAF6ED] shadow-xs font-semibold{% else %}text-[#61524D] hover:bg-[#F5EDD7]/60{% endif %}">
+        Action Needed
+      </a>
+      <a href="?status=submitted{% if current_subject %}&subject={{ current_subject }}{% endif %}"
+         class="px-2.5 py-1 rounded-md font-medium transition-all {% if current_status == 'submitted' %}bg-[#582B36] text-[#FAF6ED] shadow-xs font-semibold{% else %}text-[#61524D] hover:bg-[#F5EDD7]/60{% endif %}">
+        Submitted
+      </a>
+    </div>
+
+    <!-- Search Input & Subject Select -->
+    <form method="GET" class="flex items-center gap-2">
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-2.5 top-1.5 text-[#997B38] text-[16px]">search</span>
+        <input
+          type="text"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="Filter..."
+          class="pl-8 pr-2.5 py-1 w-36 sm:w-48 rounded-md border border-[#E2D5BE] bg-[#FFFEFC] text-xs text-[#2D2124] focus:outline-none focus:border-[#582B36]"
+        />
+      </div>
+
+      <select
+        name="subject"
+        onchange="this.form.submit()"
+        class="py-1 px-2 rounded-md border border-[#E2D5BE] bg-[#FFFEFC] text-xs text-[#61524D] focus:outline-none focus:border-[#582B36]"
+      >
+        <option value="">All Courses</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}" {% if current_subject == s.id|stringformat:"i" %}selected{% endif %}>
+            {{ s.code }}
+          </option>
+        {% endfor %}
+      </select>
+
+      {% if current_status != 'all' %}
+        <input type="hidden" name="status" value="{{ current_status }}"/>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Workspace Submissions Table -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] overflow-hidden shadow-2xs">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-[#EFE5D3] bg-[#FAF6ED]/70 text-[11px] uppercase tracking-wider font-semibold text-[#78645C]">
+          <th class="py-2.5 px-4">Document</th>
+          <th class="py-2.5 px-4 hidden sm:table-cell">Course</th>
+          <th class="py-2.5 px-4 hidden md:table-cell">Evaluator</th>
+          <th class="py-2.5 px-4">Date</th>
+          <th class="py-2.5 px-4">Status</th>
+          <th class="py-2.5 px-4 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EFE5D3] text-[#2D2124]">
+        {% for sub in submissions %}
+          <tr onclick="window.location='{% url 'submission_detail' sub.id %}'"
+              class="group hover:bg-[#FAF6ED]/70 cursor-pointer transition-colors">
+            
+            <!-- Document -->
+            <td class="py-3 px-4">
+              <span class="font-medium text-[#2D2124] group-hover:text-[#582B36] transition-colors block truncate max-w-xs sm:max-w-md">
+                {{ sub.title }}
+              </span>
+              <span class="text-[11px] text-[#78645C] sm:hidden">
+                {{ sub.subject.code }} · {{ sub.get_submission_type_display }}
+              </span>
+            </td>
+
+            <!-- Course -->
+            <td class="py-3 px-4 hidden sm:table-cell font-mono text-[#61524D]">
+              {{ sub.subject.code }}
+            </td>
+
+            <!-- Evaluator -->
+            <td class="py-3 px-4 hidden md:table-cell text-[#78645C] truncate max-w-[140px]">
+              {{ sub.assigned_staff.signature_title }}
+            </td>
+
+            <!-- Date -->
+            <td class="py-3 px-4 text-[#9E8E87] font-tabular whitespace-nowrap">
+              {{ sub.updated_at|date:"d M" }}
+            </td>
+
+            <!-- Status -->
+            <td class="py-3 px-4 whitespace-nowrap">
+              {% if sub.status == 'SIGNED' or sub.status == 'APPROVED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Approved
+                </span>
+              {% elif sub.status == 'RESUBMISSION_REQUIRED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF2F4] text-[#582B36] border border-[#E8CCD2]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#582B36]"></span> Resubmit
+                </span>
+              {% elif sub.status == 'UNDER_REVIEW' or sub.status == 'OPENED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FDF8EE] text-[#997B38] border border-[#ECD9AF]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#997B38]"></span> Review
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC]">
+                  Submitted
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- Action -->
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <span class="text-xs font-medium text-[#9E8E87] group-hover:text-[#582B36] transition-colors inline-flex items-center gap-0.5">
+                View <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+              </span>
+            </td>
+
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="py-8 text-center text-[#9E8E87]">
+              No submissions found.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

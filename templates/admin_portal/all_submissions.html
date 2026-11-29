@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}All Submissions – AcademiX{% endblock %}
+{% block header_title %}All Submissions Monitor{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+
+  <!-- Header -->
+  <div class="flex items-baseline justify-between pb-1 border-b border-[#E8DECC]">
+    <div>
+      <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight">All Submissions Monitor</h1>
+      <span class="text-xs text-[#78645C]">Institutional registry across departments</span>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+    <form method="GET" class="flex items-center gap-2 flex-1">
+      <div class="relative flex-1 max-w-xs">
+        <span class="material-symbols-outlined absolute left-2.5 top-1.5 text-[#997B38] text-[16px]">search</span>
+        <input
+          type="text"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="Filter submissions..."
+          class="pl-8 pr-2.5 py-1 w-full rounded-md border border-[#E2D5BE] bg-[#FFFEFC] text-xs text-[#2D2124] focus:outline-none focus:border-[#582B36]"
+        />
+      </div>
+
+      <select
+        name="status"
+        onchange="this.form.submit()"
+        class="py-1 px-2.5 rounded-md border border-[#E2D5BE] bg-[#FFFEFC] text-xs text-[#61524D] focus:outline-none focus:border-[#582B36]"
+      >
+        <option value="all">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] overflow-hidden shadow-2xs">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-[#EFE5D3] bg-[#FAF6ED]/70 text-[11px] uppercase tracking-wider font-semibold text-[#78645C]">
+          <th class="py-2.5 px-4">Candidate</th>
+          <th class="py-2.5 px-4">Document</th>
+          <th class="py-2.5 px-4 hidden sm:table-cell">Subject</th>
+          <th class="py-2.5 px-4 hidden md:table-cell">Evaluator</th>
+          <th class="py-2.5 px-4">Status</th>
+          <th class="py-2.5 px-4 text-right">Seal</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EFE5D3] text-[#2D2124]">
+        {% for sub in submissions %}
+          <tr class="hover:bg-[#FAF6ED]/70 transition-colors">
+            <td class="py-3 px-4">
+              <span class="font-medium text-[#2D2124] block truncate">{{ sub.student.user.get_full_name }}</span>
+              <span class="text-[11px] font-mono text-[#997B38]">{{ sub.student.reg_no }}</span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="font-medium text-[#2D2124] block truncate max-w-xs">{{ sub.title }}</span>
+              <span class="text-[11px] text-[#78645C]">{{ sub.get_submission_type_display }}</span>
+            </td>
+            <td class="py-3 px-4 hidden sm:table-cell font-mono text-[#61524D]">
+              {{ sub.subject.code }}
+            </td>
+            <td class="py-3 px-4 hidden md:table-cell text-[#78645C] truncate max-w-[140px]">
+              {{ sub.assigned_staff.signature_title }}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              {% if sub.status == 'SIGNED' or sub.status == 'APPROVED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                  Approved
+                </span>
+              {% elif sub.status == 'RESUBMISSION_REQUIRED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF2F4] text-[#582B36] border border-[#E8CCD2]">
+                  Resubmit
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC]">
+                  {{ sub.get_status_display }}
+                </span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-[#997B38] whitespace-nowrap">
+              {% if sub.approval_record %}{{ sub.approval_record.seal_id }}{% else %}--{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="py-8 text-center text-[#9E8E87]">No submissions found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

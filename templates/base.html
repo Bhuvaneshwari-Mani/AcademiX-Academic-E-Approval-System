@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html class="h-full bg-[#FAF6ED]" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+  <title>{% block title %}AcademiX{% endblock %}</title>
+
+  <!-- Typography & Icons -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- Tailwind CSS Configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            heading: ['Poppins', 'Inter', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            // Primary Color: Windsor Wine (#582B36)
+            wine: {
+              50: '#FAF2F4',
+              100: '#F4E5E8',
+              200: '#E8CCD2',
+              300: '#D29FAC',
+              400: '#A85B6F',
+              500: '#743545',
+              600: '#582B36', // Base Windsor Wine
+              700: '#46202A',
+              800: '#36171F',
+              900: '#260F15',
+              DEFAULT: '#582B36',
+            },
+            // Secondary Color: Dried Tobacco (#997B38)
+            tobacco: {
+              50: '#FDFBF5',
+              100: '#FBF7EA',
+              200: '#F5ECCF',
+              300: '#E7D6A4',
+              400: '#BA9651',
+              500: '#997B38', // Base Dried Tobacco
+              600: '#826629',
+              700: '#684F1E',
+              800: '#4F3B15',
+              900: '#35260C',
+              DEFAULT: '#997B38',
+            },
+            // Tertiary Color: Buttercream (#FAF6ED Canvas / #F5EDD7 Frosting)
+            cream: {
+              50: '#FFFDF9',
+              100: '#FAF6ED', // Base Background Canvas
+              200: '#F5EDD7', // Buttercream Frosting
+              300: '#EFE1BF',
+              400: '#E2CEA3',
+              500: '#CBB27E',
+              DEFAULT: '#F5EDD7',
+            },
+            // Semantic Aliases
+            primary: {
+              50: '#FAF2F4',
+              100: '#F4E5E8',
+              200: '#E8CCD2',
+              500: '#743545',
+              600: '#582B36',
+              700: '#46202A',
+              DEFAULT: '#582B36',
+            },
+            secondary: {
+              50: '#FDFBF5',
+              100: '#FBF7EA',
+              200: '#F5ECCF',
+              500: '#997B38',
+              600: '#826629',
+              700: '#684F1E',
+              DEFAULT: '#997B38',
+            },
+            tertiary: {
+              50: '#FFFDF9',
+              100: '#FAF6ED',
+              200: '#F5EDD7',
+              DEFAULT: '#F5EDD7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --color-primary: #582B36; /* Windsor Wine */
+      --color-primary-hover: #46202A;
+      --color-primary-light: #FAF2F4;
+      --color-secondary: #997B38; /* Dried Tobacco */
+      --color-secondary-hover: #826629;
+      --color-secondary-light: #FDF8EE;
+      --color-tertiary: #FAF6ED; /* Buttercream Canvas */
+      --color-tertiary-card: #FFFDF9;
+      --color-tertiary-frosting: #F5EDD7;
+      --color-tertiary-border: #E8DECC;
+    }
+    body {
+      font-family: 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif';
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: #FAF6ED;
+      color: #2D2124;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    h1, h2, h3, h4, h5, h6,
+    [class*="tracking-tight"]:is(h1, h2, h3, h4, h5, h6),
+    .heading, .card-heading {
+      font-family: 'Poppins', 'Inter', sans-serif;
+    }
+    h1 {
+      font-size: 36px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: 28px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+    h3 {
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    h4 {
+      font-size: 20px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    p, a, button, input, textarea, select, label, table, nav, form {
+      font-family: 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif';
+    }
+    button, nav, label, th {
+      font-weight: 500;
+    }
+    button {
+      font-weight: 600;
+    }
+    input, textarea, select, p, td {
+      font-weight: 400;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .font-tabular {
+      font-feature-settings: "tnum" 1, "cv05" 1;
+    }
+    /* Global readable typography scale */
+    h1 { font-size: 36px; }
+    h2 { font-size: 28px; }
+    h3 { font-size: 22px; }
+    h4 { font-size: 20px; }
+
+    .text-xs { font-size: 0.875rem !important; }
+    .text-sm { font-size: 1rem !important; }
+    .text-base { font-size: 1.125rem !important; }
+    .text-lg { font-size: 1.25rem !important; }
+    .text-xl { font-size: 1.5rem !important; }
+    .text-2xl { font-size: 1.875rem !important; }
+    .text-3xl { font-size: 2.25rem !important; }
+
+    [class*="text-[10px]"] { font-size: 0.75rem !important; }
+    [class*="text-[11px]"] { font-size: 0.8125rem !important; }
+    [class*="text-[12px]"] { font-size: 0.875rem !important; }
+    [class*="text-[13px]"] { font-size: 0.9375rem !important; }
+    [class*="text-[14px]"] { font-size: 1rem !important; }
+    [class*="text-[15px]"] { font-size: 1.0625rem !important; }
+    [class*="text-[16px]"] { font-size: 1.125rem !important; }
+    [class*="text-[18px]"] { font-size: 1.25rem !important; }
+    [class*="text-[20px]"] { font-size: 1.375rem !important; }
+
+    button, input, textarea, select, label, nav, th, td, p, a {
+      font-size: inherit;
+    }
+    /* Minimal custom scrollbar with warm palette */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #D9CBBA; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #997B38; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="min-h-full bg-[#FAF6ED] text-[#2D2124] selection:bg-[#582B36] selection:text-[#FAF6ED] flex flex-col">
+
+  <!-- Desktop Minimal Sidebar (w-60) -->
+  {% if user.is_authenticated %}
+  <aside class="hidden md:flex flex-col fixed top-0 left-0 bottom-0 w-60 bg-[#FFFDF9] border-r border-[#E8DECC] z-30 select-none">
+    
+    <!-- Workspace Brand Header -->
+    <div class="h-14 px-4 flex items-center justify-between border-b border-[#EFE5D3]">
+      <a href="{% url 'role_redirect' %}" class="flex items-center gap-2.5 group">
+        <div class="w-7 h-7 rounded-md bg-[#582B36] text-[#FAF6ED] flex items-center justify-center font-bold text-xs tracking-wider transition-transform group-hover:scale-95 shadow-xs">
+          AX
+        </div>
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold tracking-tight text-[#2D2124]">AcademiX</span>
+          <span class="text-[10px] text-[#997B38] font-medium leading-none">{{ user.get_role_display }}</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Quick Search Command Trigger -->
+    <div class="p-3">
+      <button
+        onclick="openCommandPalette()"
+        class="w-full h-8 px-2.5 rounded-md bg-[#FAF6ED] hover:bg-[#F5EDD7] border border-[#E8DECC] text-[#78645C] hover:text-[#2D2124] text-xs flex items-center gap-2 transition-colors">
+        <span class="material-symbols-outlined text-[16px] text-[#997B38]">search</span>
+        <span>Search navigation...</span>
+      </button>
+    </div>
+
+    <!-- Navigation Roster -->
+    <nav class="flex-1 px-2 py-1 space-y-0.5 overflow-y-auto text-xs font-medium">
+      {% if user.is_student %}
+        <div class="px-2 pt-2 pb-1 text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider">
+          Workflows
+        </div>
+        <a href="{% url 'student_dashboard' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'student_dashboard' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">grid_view</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="{% url 'submissions_roster' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'submissions_roster' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">folder_open</span>
+          <span>Submissions</span>
+        </a>
+        <a href="{% url 'approval_status_timeline' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'approval_status_timeline' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">rule</span>
+          <span>Timeline</span>
+        </a>
+        <a href="{% url 'marks_ledger' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'marks_ledger' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">table_chart</span>
+          <span>Marks</span>
+        </a>
+
+        <div class="px-2 pt-3 pb-1 text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider">
+          Records
+        </div>
+        <a href="{% url 'transcript_audit' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'transcript_audit' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">policy</span>
+          <span>Transcript</span>
+        </a>
+        <a href="{% url 'digital_signatures' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'digital_signatures' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">verified_user</span>
+          <span>Signatures</span>
+        </a>
+        <a href="{% url 'student_notifications' %}"
+           class="flex items-center justify-between px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'student_notifications' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px]">notifications</span>
+            <span>Notifications</span>
+          </span>
+          {% if unread_notifications_count > 0 %}
+            <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#997B38] text-white">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+      {% elif user.is_staff_member %}
+        <div class="px-2 pt-2 pb-1 text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider">
+          Evaluation
+        </div>
+        <a href="{% url 'staff_dashboard' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'staff_dashboard' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">pending_actions</span>
+          <span>Queue</span>
+        </a>
+        <a href="{% url 'staff_submissions' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'staff_submissions' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">folder_shared</span>
+          <span>Submissions</span>
+        </a>
+      {% elif user.is_admin_user %}
+        <div class="px-2 pt-2 pb-1 text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider">
+          Governance
+        </div>
+        <a href="{% url 'admin_dashboard' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'admin_dashboard' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+          <span>Console</span>
+        </a>
+        <a href="{% url 'admin_submissions' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'admin_submissions' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">library_books</span>
+          <span>Submissions</span>
+        </a>
+        <a href="{% url 'admin_audit_logs' %}"
+           class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-all {% if request.resolver_match.url_name == 'admin_audit_logs' %}bg-[#582B36] text-[#FAF6ED] font-semibold shadow-xs{% else %}text-[#61524D] hover:text-[#2D2124] hover:bg-[#FAF6ED]{% endif %}">
+          <span class="material-symbols-outlined text-[18px]">history</span>
+          <span>Audit Log</span>
+        </a>
+      {% endif %}
+    </nav>
+
+    <!-- Bottom User Profile Strip -->
+    <div class="p-3 border-t border-[#E8DECC] flex items-center justify-between bg-[#FAF6ED]/70">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC] flex items-center justify-center font-bold text-xs flex-shrink-0">
+          {{ user.first_name|default:user.username|slice:":1"|upper }}
+        </div>
+        <div class="flex flex-col min-w-0 truncate">
+          <span class="text-xs font-semibold text-[#2D2124] truncate leading-tight">{{ user.get_full_name|default:user.username }}</span>
+          <span class="text-[10px] text-[#997B38] truncate font-medium">
+            {% if user.is_student and user.student_profile %}{{ user.student_profile.reg_no }}
+            {% elif user.is_staff_member and user.staff_profile %}{{ user.staff_profile.staff_id }}
+            {% else %}Administrator{% endif %}
+          </span>
+        </div>
+      </div>
+      <a href="{% url 'logout' %}" title="Sign Out" class="p-1.5 rounded text-[#78645C] hover:text-[#582B36] hover:bg-[#FAF2F4] transition-colors">
+        <span class="material-symbols-outlined text-[18px]">logout</span>
+      </a>
+    </div>
+
+  </aside>
+  {% endif %}
+
+  <!-- Top Header for Mobile & Breadcrumbs for Desktop -->
+  <header class="h-14 fixed top-0 inset-x-0 {% if user.is_authenticated %}md:left-60{% endif %} z-20 bg-[#FFFDF9]/90 backdrop-blur-md border-b border-[#E8DECC] px-4 sm:px-8 flex items-center justify-between">
+    <div class="flex items-center gap-3 min-w-0">
+      {% if user.is_authenticated %}
+      <button
+        onclick="toggleMobileDrawer(true)"
+        class="md:hidden p-1.5 rounded-md text-[#61524D] hover:bg-[#FAF6ED] transition-colors"
+        aria-label="Open navigation">
+        <span class="material-symbols-outlined text-[20px]">menu</span>
+      </button>
+      {% endif %}
+      
+      <div class="flex items-center gap-2 text-sm text-[#78645C] font-medium">
+        <span class="hidden sm:inline font-semibold text-[#582B36]">AcademiX</span>
+        <span class="hidden sm:inline text-[#D9CBBA]">/</span>
+        <span class="font-semibold text-[#2D2124] truncate">{% block header_title %}Portal{% endblock %}</span>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2">
+      {% if user.is_authenticated %}
+        <!-- Notification Bell -->
+        <a href="{% if user.is_student %}{% url 'student_notifications' %}{% else %}#{% endif %}"
+           class="relative p-1.5 rounded-md text-[#61524D] hover:text-[#582B36] hover:bg-[#FAF6ED] transition-colors">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#582B36]"></span>
+          {% endif %}
+        </a>
+
+        {% if user.is_student %}
+          <a href="{% url 'new_submission' %}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#582B36] text-[#FAF6ED] text-xs font-semibold hover:bg-[#46202A] active:scale-95 transition-all shadow-2xs">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>New</span>
+          </a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'login' %}" class="px-3.5 py-1.5 rounded-md bg-[#582B36] text-[#FAF6ED] text-xs font-semibold hover:bg-[#46202A] transition-colors shadow-2xs">
+          Sign In
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Backdrop & Drawer -->
+  <div id="drawer-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-[#2D2124]/40 backdrop-blur-xs z-40 opacity-0 pointer-events-none transition-opacity duration-200 md:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-[#FFFDF9] z-50 -translate-x-full transition-transform duration-200 ease-out flex flex-col md:hidden border-r border-[#E8DECC] shadow-xl">
+    <div class="p-4 border-b border-[#E8DECC] flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-md bg-[#582B36] text-[#FAF6ED] flex items-center justify-center font-bold text-xs shadow-xs">AX</div>
+        <span class="text-sm font-semibold text-[#2D2124]">AcademiX</span>
+      </div>
+      <button onclick="toggleMobileDrawer(false)" class="p-1 rounded text-[#78645C] hover:text-[#2D2124]">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div class="p-4 bg-[#FAF6ED]/70 border-b border-[#E8DECC] flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC] flex items-center justify-center font-bold text-sm">
+        {{ user.first_name|default:user.username|slice:":1"|upper }}
+      </div>
+      <div class="flex flex-col min-w-0">
+        <span class="text-xs font-semibold text-[#2D2124] truncate">{{ user.get_full_name|default:user.username }}</span>
+        <span class="text-[11px] text-[#997B38] font-medium">{{ user.get_role_display }}</span>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-xs font-medium">
+      {% if user.is_student %}
+        <a href="{% url 'student_dashboard' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">grid_view</span> Dashboard
+        </a>
+        <a href="{% url 'submissions_roster' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">folder_open</span> Submissions
+        </a>
+        <a href="{% url 'new_submission' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">add_circle</span> New Submission
+        </a>
+        <a href="{% url 'approval_status_timeline' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#997B38]">rule</span> Timeline
+        </a>
+        <a href="{% url 'marks_ledger' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#997B38]">table_chart</span> Marks Ledger
+        </a>
+        <a href="{% url 'transcript_audit' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">policy</span> Transcript
+        </a>
+        <a href="{% url 'digital_signatures' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#997B38]">verified_user</span> Signatures
+        </a>
+        <a href="{% url 'student_notifications' %}" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-[#582B36]">notifications</span> Notifications
+          </span>
+          {% if unread_notifications_count %}<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-[#997B38] text-white font-bold">{{ unread_notifications_count }}</span>{% endif %}
+        </a>
+      {% elif user.is_staff_member %}
+        <a href="{% url 'staff_dashboard' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">pending_actions</span> Queue
+        </a>
+        <a href="{% url 'staff_submissions' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">folder_shared</span> Submissions
+        </a>
+      {% elif user.is_admin_user %}
+        <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">admin_panel_settings</span> Console
+        </a>
+        <a href="{% url 'admin_submissions' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#582B36]">library_books</span> Submissions
+        </a>
+        <a href="{% url 'admin_audit_logs' %}" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-[#FAF6ED] text-[#2D2124]">
+          <span class="material-symbols-outlined text-[20px] text-[#997B38]">history</span> Audit Log
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="p-4 border-t border-[#E8DECC]">
+      <a href="{% url 'logout' %}" class="flex items-center gap-2 text-xs font-semibold text-[#582B36] hover:text-[#46202A]">
+        <span class="material-symbols-outlined text-[18px]">logout</span> Sign Out
+      </a>
+    </div>
+    {% endif %}
+  </aside>
+
+  <!-- Compact Toast Alerts Container -->
+  {% if messages %}
+  <div id="toast-container" class="fixed bottom-18 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm">
+    {% for message in messages %}
+      <div class="toast-item pointer-events-auto px-3.5 py-2.5 rounded-lg shadow-sm border text-xs font-medium flex items-center gap-2.5 transition-all duration-200 bg-[#FFFDF9]
+        {% if message.tags == 'error' %}border-[#E8CCD2] text-[#582B36]
+        {% elif message.tags == 'success' %}border-[#ECD9AF] text-[#826629]
+        {% else %}border-[#E8DECC] text-[#2D2124]{% endif %}">
+        <span class="material-symbols-outlined text-[16px] flex-shrink-0
+          {% if message.tags == 'error' %}text-[#582B36]{% elif message.tags == 'success' %}text-[#997B38]{% else %}text-[#61524D]{% endif %}">
+          {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+        </span>
+        <span class="flex-1 leading-snug">{{ message }}</span>
+        <button onclick="this.parentElement.remove()" class="text-[#9E8E87] hover:text-[#2D2124]">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Main Canvas Container (Buttercream Background) -->
+  <main class="flex-1 w-full min-h-screen pt-14 pb-8 {% if user.is_authenticated %}md:pt-20 md:pb-12 md:pl-60{% else %}pt-14{% endif %}">
+    <div class="w-full h-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+      {% block content %}
+      {% endblock %}
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (md:hidden) -->
+  {% block bottom_nav %}
+    {% if user.is_authenticated and user.is_student %}
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E8DECC] px-2 py-1 flex items-center justify-around text-[10px] font-medium text-[#78645C]">
+      <a href="{% url 'student_dashboard' %}" class="flex flex-col items-center gap-0.5 py-1 px-3 transition-colors {% if request.resolver_match.url_name == 'student_dashboard' %}text-[#582B36] font-semibold{% else %}hover:text-[#2D2124]{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">grid_view</span>
+        <span>Home</span>
+      </a>
+      <a href="{% url 'submissions_roster' %}" class="flex flex-col items-center gap-0.5 py-1 px-3 transition-colors {% if request.resolver_match.url_name == 'submissions_roster' %}text-[#582B36] font-semibold{% else %}hover:text-[#2D2124]{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">folder_open</span>
+        <span>Files</span>
+      </a>
+      <a href="{% url 'new_submission' %}" class="flex items-center justify-center w-10 h-10 -mt-4 rounded-full bg-[#582B36] text-[#FAF6ED] shadow-md active:scale-95 transition-transform" aria-label="New Submission">
+        <span class="material-symbols-outlined text-[22px]">add</span>
+      </a>
+      <a href="{% url 'approval_status_timeline' %}" class="flex flex-col items-center gap-0.5 py-1 px-3 transition-colors {% if request.resolver_match.url_name == 'approval_status_timeline' %}text-[#582B36] font-semibold{% else %}hover:text-[#2D2124]{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">rule</span>
+        <span>Timeline</span>
+      </a>
+      <a href="{% url 'marks_ledger' %}" class="flex flex-col items-center gap-0.5 py-1 px-3 transition-colors {% if request.resolver_match.url_name == 'marks_ledger' %}text-[#582B36] font-semibold{% else %}hover:text-[#2D2124]{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">table_chart</span>
+        <span>Marks</span>
+      </a>
+    </nav>
+    {% elif user.is_authenticated and user.is_staff_member %}
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E8DECC] px-4 py-1.5 flex items-center justify-around text-xs font-medium text-[#78645C]">
+      <a href="{% url 'staff_dashboard' %}" class="flex items-center gap-1.5 py-1 px-4 {% if request.resolver_match.url_name == 'staff_dashboard' %}text-[#582B36] font-semibold{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">pending_actions</span> Queue
+      </a>
+      <a href="{% url 'staff_submissions' %}" class="flex items-center gap-1.5 py-1 px-4 {% if request.resolver_match.url_name == 'staff_submissions' %}text-[#582B36] font-semibold{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">folder_shared</span> Submissions
+      </a>
+    </nav>
+    {% endif %}
+  {% endblock %}
+
+  <!-- Global Command Palette Modal (Ctrl+K) -->
+  <div id="command-palette" class="fixed inset-0 z-50 bg-[#2D2124]/40 backdrop-blur-xs flex items-start justify-center pt-20 px-4 opacity-0 pointer-events-none transition-opacity duration-150">
+    <div class="w-full max-w-lg bg-[#FFFDF9] rounded-xl shadow-2xl border border-[#E8DECC] overflow-hidden" onclick="event.stopPropagation()">
+      <div class="p-3 border-b border-[#E8DECC] flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px] text-[#997B38]">search</span>
+        <input
+          type="text"
+          id="cmd-input"
+          placeholder="Type a command or jump to..."
+          class="w-full text-sm text-[#2D2124] placeholder:text-[#9E8E87] focus:outline-none bg-transparent"
+          oninput="filterCommands(this.value)"
+        />
+        <button type="button" onclick="closeCommandPalette()" class="p-1 rounded text-[#78645C] hover:text-[#2D2124] transition-colors" aria-label="Close">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div id="cmd-list" class="max-h-64 overflow-y-auto p-2 text-xs text-[#2D2124] space-y-0.5">
+        {% if user.is_student %}
+          <a href="{% url 'student_dashboard' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#582B36]">grid_view</span> Dashboard
+          </a>
+          <a href="{% url 'new_submission' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#582B36]">add</span> New Submission
+          </a>
+          <a href="{% url 'submissions_roster' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#582B36]">folder_open</span> Submissions Roster
+          </a>
+          <a href="{% url 'marks_ledger' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#997B38]">table_chart</span> Marks Ledger
+          </a>
+          <a href="{% url 'approval_status_timeline' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#997B38]">rule</span> Approval Timeline
+          </a>
+          <a href="{% url 'digital_signatures' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#997B38]">verified_user</span> Digital Signatures
+          </a>
+        {% elif user.is_staff_member %}
+          <a href="{% url 'staff_dashboard' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#582B36]">pending_actions</span> Evaluation Queue
+          </a>
+          <a href="{% url 'staff_submissions' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#582B36]">folder_shared</span> Assigned Submissions
+          </a>
+        {% elif user.is_admin_user %}
+          <a href="{% url 'admin_dashboard' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#582B36]">admin_panel_settings</span> Console
+          </a>
+          <a href="{% url 'admin_audit_logs' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#FAF6ED] transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-[#997B38]">history</span> Audit Log
+          </a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="cmd-item flex items-center gap-2.5 px-3 py-2 rounded-md text-[#582B36] hover:bg-[#FAF2F4] transition-colors">
+          <span class="material-symbols-outlined text-[16px]">logout</span> Sign Out
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileDrawer(open) {
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (!drawer || !backdrop) return;
+      if (open) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+      }
+    }
+
+    function openCommandPalette() {
+      const modal = document.getElementById('command-palette');
+      const input = document.getElementById('cmd-input');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      input.value = '';
+      input.focus();
+      filterCommands('');
+    }
+
+    function closeCommandPalette() {
+      const modal = document.getElementById('command-palette');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function filterCommands(query) {
+      const items = document.querySelectorAll('.cmd-item');
+      query = query.toLowerCase().trim();
+      items.forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+        toggleMobileDrawer(false);
+      }
+    });
+
+    document.getElementById('command-palette')?.addEventListener('click', closeCommandPalette);
+
+    // Copy to clipboard helper with toast
+    function copySealCode(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied ' + text);
+      });
+    }
+
+    function showToast(text) {
+      let container = document.getElementById('toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'fixed bottom-18 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm';
+        document.body.appendChild(container);
+      }
+      const el = document.createElement('div');
+      el.className = 'toast-item pointer-events-auto px-3 py-2 rounded-lg shadow-sm border border-[#ECD9AF] bg-[#582B36] text-[#FAF6ED] text-xs font-medium flex items-center gap-2 transition-all duration-200';
+      el.innerHTML = '<span class="material-symbols-outlined text-[16px] text-[#997B38]">verified</span><span>' + text + '</span>';
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // Auto-dismiss Django messages after 3.5s
+    setTimeout(() => {
+      document.querySelectorAll('.toast-item').forEach(el => el.remove());
+    }, 3500);
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Evaluation Queue – AcademiX{% endblock %}
+{% block header_title %}Faculty Evaluation{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <!-- Header Strip -->
+  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-[#E8DECC]">
+    <div class="flex items-baseline gap-2">
+      <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight">Evaluation Queue</h1>
+      <span class="text-xs text-[#78645C] font-normal">{{ profile.signature_title }} · {{ profile.department.code }}</span>
+    </div>
+    <span class="text-xs text-[#78645C] font-tabular">
+      Pending Action: <strong class="text-[#582B36] font-semibold">{{ pending_evaluations }}</strong>
+    </span>
+  </div>
+
+  <!-- Compact Metrics Row -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Assigned Total</span>
+      <span class="text-2xl font-semibold text-[#2D2124] font-tabular block mt-1">{{ total_assigned }}</span>
+    </div>
+
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Pending Review</span>
+      <span class="text-2xl font-semibold text-[#582B36] font-tabular block mt-1">{{ pending_evaluations }}</span>
+    </div>
+
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Approved &amp; Signed</span>
+      <span class="text-2xl font-semibold text-emerald-700 font-tabular block mt-1">{{ approved_count }}</span>
+    </div>
+
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Resubmissions</span>
+      <span class="text-2xl font-semibold text-[#997B38] font-tabular block mt-1">{{ resubmissions_count }}</span>
+    </div>
+  </div>
+
+  <!-- Priority Evaluation Queue Table -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] overflow-hidden shadow-2xs">
+    <div class="px-4 py-3 border-b border-[#EFE5D3] flex items-center justify-between bg-[#FAF6ED]/40">
+      <h2 class="text-sm font-semibold text-[#2D2124]">Queue</h2>
+      <a href="{% url 'staff_submissions' %}?status=pending" class="text-xs text-[#997B38] hover:text-[#582B36] font-semibold">
+        All pending &rarr;
+      </a>
+    </div>
+
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-[#EFE5D3] bg-[#FAF6ED]/70 text-[11px] uppercase tracking-wider font-semibold text-[#78645C]">
+          <th class="py-2.5 px-4">Candidate</th>
+          <th class="py-2.5 px-4">Coursework</th>
+          <th class="py-2.5 px-4 hidden sm:table-cell">Subject</th>
+          <th class="py-2.5 px-4">Status</th>
+          <th class="py-2.5 px-4 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EFE5D3] text-[#2D2124]">
+        {% for sub in queue %}
+          <tr class="hover:bg-[#FAF6ED]/70 transition-colors">
+            <!-- Candidate -->
+            <td class="py-3 px-4">
+              <span class="font-medium text-[#2D2124] block truncate">{{ sub.student.user.get_full_name }}</span>
+              <span class="text-[11px] font-mono text-[#997B38]">{{ sub.student.reg_no }}</span>
+            </td>
+
+            <!-- Coursework -->
+            <td class="py-3 px-4">
+              <a href="{% url 'staff_review_detail' sub.id %}" class="font-medium text-[#2D2124] hover:text-[#582B36] transition-colors truncate max-w-xs block">
+                {{ sub.title }}
+              </a>
+              <span class="text-[11px] text-[#78645C]">{{ sub.get_submission_type_display }}</span>
+            </td>
+
+            <!-- Subject -->
+            <td class="py-3 px-4 hidden sm:table-cell font-mono text-[#61524D]">
+              {{ sub.subject.code }}
+            </td>
+
+            <!-- Status -->
+            <td class="py-3 px-4 whitespace-nowrap">
+              {% if sub.status == 'SUBMITTED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F5EDD7] text-[#582B36] border border-[#E8DECC]">
+                  Submitted
+                </span>
+              {% elif sub.status == 'OPENED' or sub.status == 'UNDER_REVIEW' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FDF8EE] text-[#997B38] border border-[#ECD9AF]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#997B38]"></span> In Review
+                </span>
+              {% elif sub.status == 'RESUBMITTED' %}
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF2F4] text-[#582B36] border border-[#E8CCD2]">
+                  Resubmitted
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- Action -->
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <a href="{% url 'staff_review_detail' sub.id %}"
+                 class="px-3 py-1 rounded-md bg-[#582B36] hover:bg-[#46202A] text-[#FAF6ED] font-semibold text-xs transition-colors inline-block shadow-2xs">
+                Evaluate
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="py-8 text-center text-[#9E8E87]">
+              All assigned submissions evaluated.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

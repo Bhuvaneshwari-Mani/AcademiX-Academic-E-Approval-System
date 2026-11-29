@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Console – AcademiX{% endblock %}
+{% block header_title %}Registrar Console{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <!-- Header Strip -->
+  <div class="flex items-baseline justify-between pb-1 border-b border-[#E8DECC]">
+    <div>
+      <h1 class="text-xl font-semibold text-[#2D2124] tracking-tight">Institutional Console</h1>
+      <span class="text-xs text-[#78645C] font-normal">Operational governance &amp; audit registry</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'admin_audit_logs' %}" class="px-2.5 py-1 rounded-md bg-[#FFFDF9] border border-[#E8DECC] hover:bg-[#FAF6ED] text-xs font-semibold text-[#582B36] transition-colors shadow-2xs">
+        Audit Log
+      </a>
+      <a href="{% url 'admin_submissions' %}" class="px-2.5 py-1 rounded-md bg-[#582B36] hover:bg-[#46202A] text-xs font-semibold text-[#FAF6ED] transition-colors shadow-2xs">
+        Submissions
+      </a>
+    </div>
+  </div>
+
+  <!-- Operational Metrics Bar -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Students</span>
+      <span class="text-2xl font-semibold text-[#2D2124] font-tabular block mt-1">{{ total_students }}</span>
+    </div>
+
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Faculty</span>
+      <span class="text-2xl font-semibold text-[#2D2124] font-tabular block mt-1">{{ total_staff }}</span>
+    </div>
+
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Submissions</span>
+      <span class="text-2xl font-semibold text-[#582B36] font-tabular block mt-1">{{ total_submissions }}</span>
+    </div>
+
+    <div class="p-3.5 rounded-lg bg-[#FFFDF9] border border-[#E8DECC] shadow-2xs">
+      <span class="text-[10px] uppercase font-semibold text-[#9E8E87] tracking-wider block">Ratification</span>
+      <span class="text-2xl font-semibold text-emerald-700 font-tabular block mt-1">{{ approval_rate }}%</span>
+    </div>
+  </div>
+
+  <!-- Departments Registry -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] p-4 space-y-3 text-xs shadow-2xs">
+    <span class="font-semibold text-[#2D2124] text-sm block">Departments</span>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {% for dept in departments %}
+        <div class="p-3 rounded-md bg-[#FAF6ED] border border-[#E8DECC] flex items-center justify-between">
+          <div>
+            <span class="font-semibold text-[#2D2124] block">{{ dept.name }}</span>
+            <span class="text-[11px] text-[#997B38] font-mono font-medium">{{ dept.code }}</span>
+          </div>
+          <div class="text-right text-[11px] text-[#78645C] font-tabular">
+            <span>{{ dept.students_count }} students</span> · <span>{{ dept.faculty_count }} staff</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Live Audit Activity Feed -->
+  <div class="bg-[#FFFDF9] rounded-lg border border-[#E8DECC] overflow-hidden shadow-2xs text-xs">
+    <div class="px-4 py-3 border-b border-[#EFE5D3] flex items-center justify-between bg-[#FAF6ED]/40">
+      <span class="font-semibold text-[#2D2124] text-sm">Recent Audit Events</span>
+      <a href="{% url 'admin_audit_logs' %}" class="text-[#997B38] hover:text-[#582B36] font-semibold">All events &rarr;</a>
+    </div>
+
+    <div class="divide-y divide-[#EFE5D3]">
+      {% for a in recent_audits %}
+        <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#FAF6ED]/70 transition-colors">
+          <div class="flex items-center gap-2 truncate">
+            <span class="font-semibold text-[#2D2124] flex-shrink-0">{{ a.user.username|default:"System" }}</span>
+            <span class="text-[#D9CBBA]">·</span>
+            <span class="text-[#61524D] truncate">{{ a.description }}</span>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-[#78645C] font-mono flex-shrink-0">
+            <span>{{ a.ip_address|default:"127.0.0.1" }}</span>
+            <span class="font-tabular">{{ a.timestamp|timesince }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
